@@ -18,7 +18,7 @@
 
 package net.pcal.fastback.common.retention;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.pcal.fastback.common.logging.UserMessage;
 import net.pcal.fastback.common.repo.SnapshotId;
 
@@ -103,7 +103,7 @@ class DailyRetentionPolicy implements RetentionPolicy {
 
         @Override
         public List<Parameter<?>> getParameters() {
-            return List.of(new Parameter<>(GRACE_PERIOD_DAYS, IntegerArgumentType.integer(0), Integer.class));
+            return List.of(new Parameter<>(GRACE_PERIOD_DAYS, IntegerArgument.integer(0), Integer.class));
         }
 
         @Override

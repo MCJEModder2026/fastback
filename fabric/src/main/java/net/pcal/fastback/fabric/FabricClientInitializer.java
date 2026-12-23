@@ -43,7 +43,7 @@ public class FabricClientInitializer implements ClientModInitializer {
                     Mod.initializeForClient(new FabricLoaderHelper(), new ClientHelper(minecraftClient));
                     HudElementRegistry.addLast(
                             Identifier.fromNamespaceAndPath(MOD_ID, "hud"),
-                            (guiGraphics, deltaTracker) -> Mod.mod().renderHud(guiGraphics)
+                            (guiGraphics) -> Mod.mod().renderHud(guiGraphics)
                     );
                 }
         );

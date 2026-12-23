@@ -18,7 +18,7 @@
 
 package net.pcal.fastback.common.retention;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.pcal.fastback.common.logging.UserMessage;
 import net.pcal.fastback.common.repo.SnapshotId;
 
@@ -88,7 +88,7 @@ class FixedCountRetentionPolicy implements RetentionPolicy {
 
         @Override
         public List<Parameter<?>> getParameters() {
-            return List.of(new Parameter<>(COUNT_PARAM, IntegerArgumentType.integer(1), Integer.class));
+            return List.of(new Parameter<>(COUNT_PARAM, IntegerArgument.integer(1), Integer.class));
         }
 
         @Override

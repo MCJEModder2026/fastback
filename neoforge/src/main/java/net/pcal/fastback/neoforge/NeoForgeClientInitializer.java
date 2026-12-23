@@ -20,7 +20,7 @@ package net.pcal.fastback.neoforge;
 import net.minecraft.client.Minecraft;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -47,7 +47,7 @@ class NeoForgeClientInitializer {
                 Mod.initializeForClient(new NeoForgeLoaderHelper(true), new ClientHelper(client));
             }
         });
-        NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Post event) ->
+        NeoForge.EVENT_BUS.addListener((RenderHudLayerEvent.Post event) ->
                 mod().renderHud(event.getGuiGraphics()));
         NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) ->
                 mod().onWorldStart(event.getServer()));

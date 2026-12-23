@@ -19,7 +19,9 @@ package net.pcal.fastback.neoforge;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
@@ -97,7 +99,7 @@ class NeoForgeLoaderHelper implements LoaderHelper {
         final int requiredLevel = isForClient ? 0 : 4;
         final PermissionLevel permLevel = PermissionLevel.byId(requiredLevel);
         final LiteralArgumentBuilder<CommandSourceStack> backupCommand =
-                builder.apply(permName -> source -> source.permissions().hasPermission(new Permission.HasCommandLevel(permLevel)));
+                builder.apply(permName -> Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(permLevel))));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             event.getDispatcher().register(backupCommand);
             syslog().debug("registered backup command");

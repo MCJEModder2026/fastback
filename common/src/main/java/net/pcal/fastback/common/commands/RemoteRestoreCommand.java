@@ -18,10 +18,11 @@
 
 package net.pcal.fastback.common.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.pcal.fastback.common.logging.UserLogger;
 
 import static net.minecraft.commands.Commands.argument;
@@ -44,8 +45,8 @@ enum RemoteRestoreCommand implements Command {
         argb.then(
                 literal(COMMAND_NAME).
                         requires(subcommandPermission(COMMAND_NAME, pf)).then(
-                                argument(ARGUMENT, StringArgumentType.string()).
-                                        suggests(SnapshotNameSuggestions.remote()).
+                                argument(ARGUMENT, StringArgument.string()).
+                                        suggests(SuggestionProviders.serverOnly(SnapshotNameSuggestions.remote())).
                                         executes(RemoteRestoreCommand::remoteRestore)
                         )
         );

@@ -18,10 +18,11 @@
 
 package net.pcal.fastback.common.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.pcal.fastback.common.logging.UserLogger;
 import net.pcal.fastback.common.logging.UserMessage;
 import net.pcal.fastback.common.repo.SnapshotId;
@@ -45,8 +46,8 @@ enum RemoteDeleteCommand implements Command {
     public void register(LiteralArgumentBuilder<CommandSourceStack> argb, PermissionsFactory<CommandSourceStack> pf) {
         argb.then(literal(COMMAND_NAME).
                 requires(subcommandPermission(COMMAND_NAME, pf)).then(
-                        argument(ARGUMENT, StringArgumentType.string()).
-                                suggests(SnapshotNameSuggestions.remote()).
+                        argument(ARGUMENT, StringArgument.string()).
+                                suggests(SuggestionProviders.serverOnly(SnapshotNameSuggestions.remote())).
                                 executes(RemoteDeleteCommand::delete)
                 )
         );

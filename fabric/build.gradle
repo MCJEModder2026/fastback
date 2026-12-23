@@ -21,8 +21,8 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-	implementation("me.lucko:fabric-permissions-api:${fabric_permissions_version}") { transitive = false }
-	include("me.lucko:fabric-permissions-api:${fabric_permissions_version}") { transitive = false }
+//	implementation("me.lucko:fabric-permissions-api:${fabric_permissions_version}") { transitive = false }
+//	include("me.lucko:fabric-permissions-api:${fabric_permissions_version}") { transitive = false }
 
 	implementation("xyz.nucleoid:server-translations-api:${server_translations_version}")
 	include("xyz.nucleoid:server-translations-api:${server_translations_version}")

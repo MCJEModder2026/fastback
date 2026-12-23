@@ -18,13 +18,17 @@
 
 package net.pcal.fastback.common.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
+
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.server.MinecraftServer;
 import net.pcal.fastback.common.logging.UserLogger;
 import net.pcal.fastback.common.logging.UserMessage;
 
@@ -32,14 +36,12 @@ import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 import static net.pcal.fastback.common.commands.Commands.FAILURE;
 import static net.pcal.fastback.common.commands.Commands.SUCCESS;
 import static net.pcal.fastback.common.commands.Commands.subcommandPermission;
-import static net.pcal.fastback.common.logging.SystemLogger.syslog;
 import static net.pcal.fastback.common.logging.UserLogger.ulog;
 import static net.pcal.fastback.common.logging.UserMessage.UserMessageStyle.ERROR;
 import static net.pcal.fastback.common.logging.UserMessage.styledLocalized;
@@ -60,31 +62,24 @@ enum HelpCommand implements Command {
                         requires(subcommandPermission(COMMAND_NAME, pf)).
                         executes(HelpCommand::generalHelp).
                         then(
-                                argument(ARGUMENT, StringArgumentType.word()).
-                                        suggests(new HelpTopicSuggestions()).
+                                argument(ARGUMENT, StringArgument.word()).
+                                        suggests(SuggestionProviders.serverOnly(new HelpTopicSuggestions())).
                                         executes(this::subcommandHelp)
                         )
         );
     }
 
-    private static class HelpTopicSuggestions implements SuggestionProvider<CommandSourceStack> {
-
+    private static class HelpTopicSuggestions implements ServerOnlyCustomSuggestion {
 
         HelpTopicSuggestions() {
         }
 
         @Override
-        public CompletableFuture<Suggestions> getSuggestions(final CommandContext<CommandSourceStack> cc,
-                                                             final SuggestionsBuilder builder) {
-            CompletableFuture<Suggestions> completableFuture = new CompletableFuture<>();
+        public CompletableFuture<Suggestions> generate(final MinecraftServer server,
+                                                       final CommandContext<? extends SuggestionContext> cc,
+                                                       final SuggestionsBuilder builder) {
             getSubcommandNames(cc).forEach(builder::suggest);
-            try {
-                completableFuture.complete(builder.buildFuture().get());
-            } catch (InterruptedException | ExecutionException e) {
-                syslog().error("looking up help topics", e);
-                return null;
-            }
-            return completableFuture;
+            return builder.buildFuture();
         }
     }
 
@@ -122,7 +117,7 @@ enum HelpCommand implements Command {
         return FAILURE;
     }
 
-    private static List<String> getSubcommandNames(CommandContext<CommandSourceStack> cc) {
+    private static List<String> getSubcommandNames(final CommandContext<?> cc) {
         final List<String> out = new ArrayList<>();
         cc.getNodes().get(0).getNode().getChildren().forEach(node -> out.add(node.getName()));
         return out;
